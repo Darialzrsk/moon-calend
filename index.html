@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лунный календарь на неделю по городам | ASTROOMA</title>
+<meta name="description" content="Лунный календарь на 7 дней для вашего города: знак и фаза Луны, лунные сутки, восход и заход, подходящие дни для стрижки, свадьбы, поездок и других дел.">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=Raleway:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Цвета и шрифты: на сайте подставить переменные темы */
+.lc{
+  --bg:#071426; --deep:#04101d; --panel:rgba(17,32,78,.58); --line:rgba(255,255,255,.2);
+  --text:#fff; --muted:#b4bccb; --sand:#dcb98f; --orange:#ff6b3a; --blue:#1c479d;
+  --good:#93dda3; --bad:#ffa494;
+  --head:Forum,Georgia,serif;
+  position:relative;isolation:isolate;overflow:hidden;background:var(--bg);color:var(--text);
+  font:500 16px/1.55 Raleway,Arial,sans-serif;font-feature-settings:"lnum" 1;
+}
+/* Фон нарисован кодом: на сайте заменить фирменной картинкой */
+.lc::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  radial-gradient(circle at 20px 30px,#fff 0 1px,transparent 1.6px) 0 0/190px 210px,
+  radial-gradient(circle at 90px 120px,rgba(255,255,255,.65) 0 1px,transparent 1.5px) 0 0/270px 250px,
+  radial-gradient(circle at 150px 60px,rgba(255,214,160,.75) 0 1px,transparent 1.7px) 0 0/330px 370px,
+  radial-gradient(ellipse 560px 420px at 44% 330px,rgba(10,112,132,.5),transparent 70%),
+  radial-gradient(ellipse 620px 460px at 60% 560px,rgba(122,88,70,.26),transparent 70%),
+  radial-gradient(ellipse 900px 800px at 60% 900px,rgba(22,48,112,.5),transparent 72%),
+  linear-gradient(#09111f,#0a1c36 420px,#071426)}
+body{margin:0;background:#04101d}
+.lc *{box-sizing:border-box}
+.lc a{color:inherit}
+.lc-wrap{max-width:1098px;margin:0 auto;padding:0 20px}
+.lc-bar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-top:8px;padding-bottom:20px;font-size:15px}
+.lc-bar a{text-decoration:none}
+.lc-soc{display:flex;gap:9px}
+.lc-soc a{width:28px;height:28px;border-radius:50%;background:#fff;color:#0a1830;display:grid;place-items:center;font-size:11px;font-weight:700;text-decoration:none}
+.lc-logo{font:26px/1 var(--head);letter-spacing:.08em;text-decoration:none}
+.lc-call{background:var(--blue);border-radius:30px;padding:7px 20px;font-weight:600;font-size:14px}
+.lc-nav{max-width:1312px;margin:0 auto;border:solid var(--line);border-width:1px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 27px;padding:15px 20px;font-size:14px}
+.lc-nav a{text-decoration:none}
+.lc a:hover{color:var(--sand)}
+.lc-crumbs{font-size:14px;color:var(--muted);margin:36px 0 2px}
+.lc-crumbs a{color:#fff;text-decoration:none}
+.lc h1{font:400 clamp(32px,5vw,50px)/1.1 var(--head);text-transform:uppercase;margin:0 0 24px}
+.lc h2{font:400 clamp(25px,3vw,31px)/1.2 var(--head);margin:56px 0 18px;color:#e4e7ed}
+.lc h3{font:400 23px/1.2 var(--head);margin:0 0 16px}
+.lc-lead{max-width:680px;margin:0 0 26px;color:var(--muted);font-size:17px}
+.lc-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}
+.lc label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#dce1ea}
+.lc input,.lc select{font:inherit;width:100%;color:#fff;background:var(--deep);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 13px;min-height:46px}
+.lc input::placeholder{color:#8490a3}
+.lc :focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.lc-field{position:relative}
+.lc-opts{position:absolute;z-index:5;left:0;right:0;top:100%;margin:6px 0 0;padding:6px;list-style:none;max-height:270px;overflow:auto;background:#081a30;border:1px solid var(--line);border-radius:12px}
+.lc-opts li{padding:9px 12px;border-radius:8px;cursor:pointer}
+.lc-opts li:hover,.lc-opts li[aria-selected=true]{background:#1b3565}
+.lc [hidden]{display:none!important}
+.lc-pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.lc-pill{font:600 13px/1 Raleway,Arial,sans-serif;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:30px;padding:10px 14px;cursor:pointer}
+.lc-pill[aria-pressed=true]{color:#fff;border-color:var(--sand);background:rgba(220,185,143,.17)}
+.lc-link{font:inherit;font-size:14px;color:var(--sand);background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.lc-manual{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+.lc-btn{display:block;width:100%;font:600 16px/1.2 Raleway,Arial,sans-serif;color:#fff;background:var(--orange);border:0;border-radius:30px;padding:14px 20px;margin-top:16px;cursor:pointer}
+.lc-btn:hover{background:#f05a28}
+.lc-err{color:var(--bad);font-size:14px;margin:8px 0 0}
+.lc-err:empty{display:none}
+.lc-small{font-size:13px;color:var(--muted)}
+.lc-info{color:var(--muted);margin:-8px 0 20px}
+.lc-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.lc-day{font:inherit;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 11px;cursor:pointer;display:flex;flex-direction:column;gap:9px;min-width:0}
+.lc-day:hover{border-color:rgba(255,255,255,.5)}
+.lc-day[aria-pressed=true]{border-color:var(--sand);background:rgba(72,66,86,.62)}
+.lc-date{font:400 20px/1.15 var(--head)}
+.lc-date small{display:block;font:500 12px/1.5 Raleway,Arial,sans-serif;color:var(--muted)}
+.lc-sign{font-size:12.5px;font-weight:600;line-height:1.45}
+.lc-sub{font-size:12px;color:var(--muted);line-height:1.5}
+.lc-icons{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.lc-ico{width:29px;height:29px;flex:none;display:block}
+.lc-detail{margin-top:14px}
+.lc-top{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.lc-top>div{flex:1 1 280px}
+.lc-top h2{margin:0 0 8px;color:#fff}
+.lc-top p{margin:0 0 4px;color:var(--muted)}
+.lc-top b{color:#fff}
+.lc-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin:24px 0;padding:20px 0;border:solid var(--line);border-width:1px 0}
+.lc-facts dt{font-size:13px;color:var(--muted)}
+.lc-facts dd{margin:3px 0 0;font-weight:600;font-size:15px}
+.lc-cols{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.lc-list{list-style:none;margin:0;padding:0;display:grid;gap:15px}
+.lc-list li{display:flex;gap:12px}
+.lc-list b{display:block;font-weight:600;font-size:15px}
+.lc-list span{display:block;font-size:13px;color:var(--muted)}
+.lc-list .lc-time{color:var(--good);font-weight:600}
+.lc-good{color:var(--good)} .lc-bad{color:var(--bad)}
+.lc-neutral{margin:24px 0 0;font-size:14px;color:var(--muted)}
+.lc-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#0b1b38}
+.lc table{border-collapse:collapse;width:100%;min-width:820px;font-size:13.5px}
+.lc th,.lc td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.12);text-align:center}
+.lc tr:last-child>*{border-bottom:0}
+.lc thead th{font-weight:600;background:#10254b}
+.lc tbody th{text-align:left;font-weight:500;position:sticky;left:0;background:#0b1b38;width:270px}
+.lc tbody th div{display:flex;gap:10px;align-items:center}
+.lc td.lc-good{background:rgba(105,200,130,.15);font-weight:600}
+.lc td.lc-bad{background:rgba(255,115,90,.11)}
+.lc td small{display:block;font-weight:500}
+.lc-note{font-size:13px;color:var(--muted);max-width:760px;margin:18px 0 0}
+.lc details{border-bottom:1px solid var(--line);padding:16px 0}
+.lc summary{font-weight:600;cursor:pointer}
+.lc details p{max-width:760px;margin:10px 0 0;color:var(--muted)}
+.lc-foot{background:var(--deep);border-radius:44px 44px 0 0;margin-top:64px;padding-top:54px;font-size:14px;overflow:hidden}
+.lc-fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:28px}
+.lc-foot a{text-decoration:none;display:block;margin-bottom:12px}
+.lc-foot h4{font:400 18px/1.2 var(--head);text-transform:uppercase;margin:0 0 18px}
+.lc-giant{font:400 clamp(70px,18vw,250px)/.75 var(--head);text-align:center;color:rgba(255,255,255,.1);margin-top:60px;height:.62em;white-space:nowrap}
+@media(max-width:900px){
+  .lc-week{grid-template-columns:1fr}
+  .lc-day{display:grid;grid-template-columns:52px 1fr;column-gap:14px;row-gap:4px}
+  .lc-day>svg:first-child{grid-row:1/5}
+  .lc-day>*:not(:first-child){grid-column:2}
+  .lc-icons{margin-top:4px}
+  .lc-cols,.lc-manual{grid-template-columns:1fr}
+  .lc-panel{padding:18px}
+  .lc-fgrid{grid-template-columns:1fr 1fr}
+  .lc tbody th{width:180px}
+}
+</style>
+</head>
+<body>
+<div class="lc">
+
+<!-- Шапка только для прототипа: на сайте заменить штатной -->
+<header>
+  <div class="lc-wrap lc-bar">
+    <div class="lc-soc">
+      <a href="https://rutube.ru/u/astrooma/" aria-label="Rutube">R</a>
+      <a href="https://vk.com/astrooma" aria-label="ВКонтакте">VK</a>
+      <a href="https://astrooma-school.ru/go/dzen/" aria-label="Дзен">✦</a>
+    </div>
+    <a class="lc-logo" href="https://astrooma-school.ru/">ASTROOMA</a>
+    <a href="tel:+79930019877">+7 (993) 001-98-77</a>
+    <a class="lc-call" href="tel:+79930019877">Заказать звонок</a>
+  </div>
+  <nav class="lc-nav" aria-label="Основное меню">
+    <a href="https://astrooma-school.ru/uchitsya-besplatno/">Учиться бесплатно</a>
+    <a href="https://astrooma-school.ru/online-calc/">Онлайн расчет</a>
+    <a href="https://astrooma-school.ru/kursy/">Курсы</a>
+    <a href="https://astrooma-school.ru/vebinary/">Вебинары</a>
+    <a href="https://astrooma-school.ru/ezhemesyachnyi-prognoz/">Ежемесячный прогноз</a>
+    <a href="https://astrooma-school.ru/produkty/">Товары</a>
+    <a href="https://konsultacii.astrooma-school.ru/">Консультации</a>
+    <a href="https://astrooma-school.ru/o-shkole/">О школе</a>
+    <a href="https://astrooma-school.ru/kontakty/">Контакты</a>
+    <a href="https://astrooma-school.ru/otzyvy/">Отзывы</a>
+  </nav>
+</header>
+
+<!-- НАЧАЛО БЛОКА ДЛЯ ВСТАВКИ НА САЙТ -->
+<main class="lc-wrap">
+  <div class="lc-crumbs"><a href="https://astrooma-school.ru">Главная</a> &nbsp;›&nbsp; <a href="https://astrooma-school.ru/online-calc/">Онлайн-расчёт</a> &nbsp;›&nbsp; Лунный календарь</div>
+  <h1>Лунный календарь</h1>
+  <p class="lc-lead">Посмотрите, на какие дни ближайшей недели лучше назначить стрижку, поездку, свидание или визит к врачу. Время восхода Луны и смены знака зависит от города.</p>
+
+  <form class="lc-panel" id="lcForm" novalidate>
+    <div class="lc-field" id="lcCityBox">
+      <label for="lcCity">Ваш город</label>
+      <input id="lcCity" type="text" autocomplete="off" placeholder="Начните вводить: Новосибирск, Самара…" role="combobox" aria-expanded="false" aria-controls="lcOpts" aria-autocomplete="list">
+      <ul class="lc-opts" id="lcOpts" role="listbox" aria-label="Города" hidden></ul>
+    </div>
+    <div class="lc-pills" id="lcPills"></div>
+    <button type="button" class="lc-link" id="lcToggle" aria-expanded="false">Нет в списке — ввести координаты</button>
+    <div class="lc-manual" id="lcManual" hidden>
+      <div><label for="lcLat">Широта</label><input id="lcLat" inputmode="decimal" placeholder="55.75"></div>
+      <div><label for="lcLon">Долгота</label><input id="lcLon" inputmode="decimal" placeholder="37.62"></div>
+      <div><label for="lcTz">Часовой пояс</label><select id="lcTz"></select></div>
+    </div>
+    <p class="lc-err" id="lcErr" role="alert"></p>
+    <button class="lc-btn">Рассчитать календарь</button>
+    <div class="lc-small" style="margin-top:12px">Данные не сохраняются: расчёт идёт в вашем браузере.</div>
+  </form>
+
+  <h2 id="lcTitle"></h2>
+  <p class="lc-info" id="lcInfo" aria-live="polite"></p>
+  <section class="lc-week" id="lcWeek" aria-label="Семь дней"></section>
+  <section class="lc-panel lc-detail" id="lcDetail" aria-live="polite"></section>
+
+  <h2>Все дела на неделю</h2>
+  <div class="lc-scroll" tabindex="0" role="region" aria-label="Таблица дел на неделю"><table id="lcTable"></table></div>
+  <p class="lc-note">Оценка относится ко времени с 8:00 до 22:00. Если подходит только часть дня, указаны часы. Рекомендации основаны на астрологической традиции. Не откладывайте из-за них лечение и визит к врачу.</p>
+
+  <h2>Частые вопросы</h2>
+  <details><summary>Почему в другом календаре Луна меняет знак в другой день?</summary><p>Проверьте, для какого города он составлен. Луна входит в знак одновременно для всей Земли, но в Москве это может быть поздний вечер, а в Новосибирске уже следующее утро. Для городов с другим временем мы показываем и московское.</p></details>
+  <details><summary>Почему в один день бывает два знака или два лунных дня?</summary><p>Луна проходит знак примерно за два с половиной дня и может сменить его в любое время. Лунные сутки начинаются с восхода Луны, а не в полночь.</p></details>
+  <details><summary>Как определяется, подходит ли день?</summary><p>Для каждого дела учитываются знак Луны, её фаза и лунный день. Знак весит больше всего. Около новолуния и полнолуния большинство дел лучше не планировать.</p></details>
+</main>
+<!-- КОНЕЦ БЛОКА -->
+
+<!-- Подвал только для прототипа: на сайте заменить штатным -->
+<footer class="lc-foot">
+  <div class="lc-wrap lc-fgrid">
+    <div><a class="lc-logo" href="https://astrooma-school.ru/">ASTROOMA</a><span class="lc-small">© 2022–2026 Astrooma. Все права защищены.</span></div>
+    <div><a href="https://astrooma-school.ru/kontakty/">г. Москва</a><a href="tel:+79930019877">+7 (993) 001-98-77</a><a href="mailto:astrooma@yandex.ru">astrooma@yandex.ru</a></div>
+    <div><h4>Обучение</h4><a href="https://astrooma-school.ru/uchitsya-besplatno/">Учиться бесплатно</a><a href="https://astrooma-school.ru/kursy/">Курсы</a><a href="https://astrooma-school.ru/vebinary/">Вебинары</a></div>
+    <div><h4>Развитие</h4><a href="https://astrooma-school.ru/ezhemesyachnyi-prognoz/">Ежемесячный прогноз</a><a href="https://astrooma-school.ru/slovar-astrologa/">Словарь астролога</a><a href="https://konsultacii.astrooma-school.ru/">Консультации</a></div>
+    <div><h4>О школе</h4><a href="https://astrooma-school.ru/kontakty/">Контакты</a><a href="https://astrooma-school.ru/otzyvy/">Отзывы</a></div>
+  </div>
+  <div class="lc-giant" aria-hidden="true">ASTROOMA</div>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========== 1. ПРАВИЛА: ИХ РЕДАКТИРУЕТ АСТРОЛОГ ==========
+   Знаки: 0 Овен, 1 Телец, 2 Близнецы, 3 Рак, 4 Лев, 5 Дева,
+          6 Весы, 7 Скорпион, 8 Стрелец, 9 Козерог, 10 Водолей, 11 Рыбы
+   phase: 'wax' растущая, 'wane' убывающая, null не важна
+   Баллы: знак ±2, фаза ±1, лунный день ±1.
+   Итог от +2: подходит; от −2 и ниже: не подходит.
+   newOk: true — новолуние не является запретом */
+const ACTS=[
+ {id:'love',  name:'Свидания, помолвки и свадьбы', good:[1,3,6],    bad:[0,5,7,9],  phase:'wax', dGood:[6,10,12,16,17,21,24,27], dBad:[4,9,15,19,23,29]},
+ {id:'promo', name:'Реклама, продажи, работа с информацией', good:[2,5,6,10], bad:[7,11], phase:'wax', dGood:[2,7,10,14,20,21,24,28], dBad:[9,15,19,23,29]},
+ {id:'travel',name:'Начало поездок и путешествий', good:[2,8,10],   bad:[3,7],      phase:'wax', dGood:[2,7,10,14,18,21,25,27], dBad:[9,15,19,23,29]},
+ {id:'vow',   name:'Старт 100-дневной аскезы',     good:[5,7,9],    bad:[1,4,6],    phase:'wax', dGood:[1,3,5,14,19], dBad:[9,15,23,29], newOk:true},
+ {id:'tooth', name:'Удаление и лечение зубов',     good:[2,5,8,11], bad:[0,1,9],    phase:'wane',dGood:[17,20,21,24,27], dBad:[9,15,19,23,29]},
+ {id:'doctor',name:'Плановый визит к врачу, чекап',good:[5,9,10],   bad:[7,11],     phase:'wane',dGood:[7,11,17,20,24,27], dBad:[9,15,19,23,29]},
+ {id:'implant',name:'Имплантация зубов и костной ткани',good:[4,10],bad:[0,1,9],    phase:'wax', dGood:[7,10,11,13,14], dBad:[9,15,19,23,29]},
+ {id:'care',  name:'Уход за собой, кожа и волосы', good:[1,5,6],    bad:[0,7],      phase:null,  dGood:[6,8,10,13,17,21,24,27], dBad:[9,15,19,29]},
+ {id:'grow',  name:'Стрижка для быстрого роста волос',good:[1,3,4,5],bad:[7,10,11], phase:'wax', dGood:[5,8,11,13,14], dBad:[9,15,19,23,29]},
+ {id:'shape', name:'Стрижка для сохранения формы', good:[1,4,5,9],  bad:[3,10,11],  phase:'wane',dGood:[17,21,24,26,27], dBad:[15,19,23,29]}
+];
+
+// Название, «в ком», символ, описание, «в кого»
+const SIGNS=[
+ ['Овен','Овне','♈','Много энергии и нетерпения. Проще даются короткие и активные дела.','Овна'],
+ ['Телец','Тельце','♉','Спокойный темп. Хорошо идут практичные дела, забота о теле и доме.','Тельца'],
+ ['Близнецы','Близнецах','♊','Время общения, переписки, поездок и новой информации.','Близнецов'],
+ ['Рак','Раке','♋','Чувства заметнее обычного. Подходит время для дома и близких.','Рака'],
+ ['Лев','Льве','♌','Хочется внимания и праздника. Хорошо показывать себя и свою работу.','Льва'],
+ ['Дева','Деве','♍','Удобно наводить порядок, проверять детали и заниматься здоровьем.','Деву'],
+ ['Весы','Весах','♎','На первом плане отношения, красота и поиск согласия.','Весы'],
+ ['Скорпион','Скорпионе','♏','Эмоции сильнее и глубже. Лучше завершать, чем начинать.','Скорпиона'],
+ ['Стрелец','Стрельце','♐','Тянет к новому: поездкам, учёбе и большим планам.','Стрельца'],
+ ['Козерог','Козероге','♑','Время дисциплины, работы и долгосрочных решений.','Козерога'],
+ ['Водолей','Водолее','♒','Время друзей, идей и нестандартных решений.','Водолея'],
+ ['Рыбы','Рыбах','♓','Чувствительность выше. Подходит отдых и творчество.','Рыб']
+];
+
+/* ========== 2. ГОРОДА: название|широта|долгота|часовой пояс ========== */
+const CITIES=`Алматы|43.24|76.89|Asia/Almaty
+Архангельск|64.54|40.54|Europe/Moscow
+Астана|51.17|71.43|Asia/Almaty
+Астрахань|46.35|48.04|Europe/Astrakhan
+Баку|40.41|49.87|Asia/Baku
+Барнаул|53.35|83.78|Asia/Barnaul
+Белгород|50.60|36.59|Europe/Moscow
+Бишкек|42.87|74.59|Asia/Bishkek
+Благовещенск|50.29|127.53|Asia/Yakutsk
+Брянск|53.24|34.36|Europe/Moscow
+Великий Новгород|58.52|31.27|Europe/Moscow
+Владивосток|43.12|131.89|Asia/Vladivostok
+Владикавказ|43.02|44.68|Europe/Moscow
+Владимир|56.13|40.41|Europe/Moscow
+Волгоград|48.71|44.51|Europe/Volgograd
+Вологда|59.22|39.89|Europe/Moscow
+Воронеж|51.66|39.20|Europe/Moscow
+Екатеринбург|56.84|60.61|Asia/Yekaterinburg
+Ереван|40.18|44.51|Asia/Yerevan
+Иваново|57.00|40.97|Europe/Moscow
+Ижевск|56.85|53.20|Europe/Samara
+Иркутск|52.29|104.28|Asia/Irkutsk
+Казань|55.80|49.11|Europe/Moscow
+Калининград|54.71|20.51|Europe/Kaliningrad
+Калуга|54.51|36.26|Europe/Moscow
+Кемерово|55.35|86.09|Asia/Novokuznetsk
+Киров|58.60|49.67|Europe/Moscow
+Краснодар|45.04|38.98|Europe/Moscow
+Красноярск|56.01|92.87|Asia/Krasnoyarsk
+Курск|51.73|36.19|Europe/Moscow
+Липецк|52.61|39.59|Europe/Moscow
+Магадан|59.56|150.80|Asia/Magadan
+Махачкала|42.98|47.50|Europe/Moscow
+Минск|53.90|27.56|Europe/Minsk
+Москва|55.75|37.62|Europe/Moscow
+Мурманск|68.97|33.08|Europe/Moscow
+Нижний Новгород|56.33|44.00|Europe/Moscow
+Новокузнецк|53.76|87.12|Asia/Novokuznetsk
+Новосибирск|55.03|82.92|Asia/Novosibirsk
+Омск|54.99|73.37|Asia/Omsk
+Орёл|52.97|36.07|Europe/Moscow
+Оренбург|51.77|55.10|Asia/Yekaterinburg
+Пенза|53.20|45.00|Europe/Moscow
+Пермь|58.01|56.25|Asia/Yekaterinburg
+Петрозаводск|61.79|34.36|Europe/Moscow
+Петропавловск-Камчатский|53.02|158.65|Asia/Kamchatka
+Псков|57.82|28.33|Europe/Moscow
+Ростов-на-Дону|47.24|39.71|Europe/Moscow
+Рязань|54.63|39.74|Europe/Moscow
+Самара|53.20|50.15|Europe/Samara
+Санкт-Петербург|59.94|30.31|Europe/Moscow
+Саратов|51.53|46.03|Europe/Saratov
+Севастополь|44.62|33.53|Europe/Moscow
+Симферополь|44.95|34.10|Europe/Moscow
+Смоленск|54.78|32.05|Europe/Moscow
+Сочи|43.59|39.72|Europe/Moscow
+Ставрополь|45.04|41.97|Europe/Moscow
+Сургут|61.25|73.40|Asia/Yekaterinburg
+Сыктывкар|61.67|50.84|Europe/Moscow
+Тамбов|52.72|41.45|Europe/Moscow
+Ташкент|41.30|69.24|Asia/Tashkent
+Тбилиси|41.72|44.79|Asia/Tbilisi
+Тверь|56.86|35.91|Europe/Moscow
+Тольятти|53.51|49.42|Europe/Samara
+Томск|56.48|84.95|Asia/Tomsk
+Тула|54.19|37.62|Europe/Moscow
+Тюмень|57.15|65.53|Asia/Yekaterinburg
+Улан-Удэ|51.83|107.58|Asia/Irkutsk
+Ульяновск|54.31|48.40|Europe/Ulyanovsk
+Уфа|54.74|55.97|Asia/Yekaterinburg
+Хабаровск|48.48|135.07|Asia/Vladivostok
+Чебоксары|56.13|47.25|Europe/Moscow
+Челябинск|55.16|61.40|Asia/Yekaterinburg
+Чита|52.03|113.50|Asia/Chita
+Южно-Сахалинск|46.96|142.73|Asia/Sakhalin
+Якутск|62.03|129.73|Asia/Yakutsk
+Ярославль|57.63|39.87|Europe/Moscow`.split('\n').map(s=>{
+  const p=s.trim().split('|');return {name:p[0],lat:+p[1],lon:+p[2],tz:p[3]};
+});
+const QUICK=['Москва','Санкт-Петербург','Новосибирск','Екатеринбург','Казань'];
+const MSK='Europe/Moscow';
+
+/* ========== 3. АСТРОНОМИЯ (ряды по Ж. Меёсу, сокращённые) ========== */
+const HOUR=3600e3, DAY=24*HOUR, RAD=Math.PI/180;
+const sin=x=>Math.sin(x*RAD), cos=x=>Math.cos(x*RAD);
+const n360=x=>((x%360)+360)%360, n180=x=>n360(x+180)-180;
+
+// D, M, M', F, долгота (1e-6 градуса), расстояние (м)
+const LR=[[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],[3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],[0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354]];
+// D, M, M', F, широта (1e-6 градуса)
+const LB=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833]];
+
+function sky(ms){
+  const jd=ms/DAY+2440587.5, T=(jd+69/86400-2451545)/36525;
+  const L=218.3164477+481267.88123421*T-0.0015786*T*T,
+        D=297.8501921+445267.1114034*T-0.0018819*T*T,
+        M=357.5291092+35999.0502909*T,
+        P=134.9633964+477198.8675055*T+0.0087414*T*T,
+        F=93.2720950+483202.0175233*T-0.0036539*T*T,
+        E=1-0.002516*T;
+  const ecc=m=>m===0?1:Math.abs(m)===1?E:E*E;
+  let l=0,r=0,b=0;
+  for(const c of LR){const a=c[0]*D+c[1]*M+c[2]*P+c[3]*F,e=ecc(c[1]);l+=c[4]*e*sin(a);r+=c[5]*e*cos(a);}
+  for(const c of LB)b+=c[4]*ecc(c[1])*sin(c[0]*D+c[1]*M+c[2]*P+c[3]*F);
+  l+=3958*sin(119.75+131.849*T)+1962*sin(L-F)+318*sin(53.09+479264.29*T);
+  b+=-2235*sin(L)+382*sin(313.45+481266.484*T)+127*sin(L-P)-115*sin(L+P);
+  const S=280.46646+36000.76983*T, om=125.04452-1934.136261*T;
+  const nut=(-17.2*sin(om)-1.32*sin(2*S)-0.23*sin(2*L))/3600;
+  const sun=S+(1.914602-0.004817*T)*sin(M)+0.019993*sin(2*M)+0.000289*sin(3*M)-0.00569+nut;
+  const lon=n360(L+l/1e6+nut);
+  return {jd,lon,lat:b/1e6,dist:385000.56+r/1000,eps:23.439291-0.0130042*T+9.2/3600*cos(om),elong:n360(lon-sun)};
+}
+function horizon(ms,place){
+  const m=sky(ms);
+  const ra=Math.atan2(sin(m.lon)*cos(m.eps)-Math.tan(m.lat*RAD)*sin(m.eps),cos(m.lon))/RAD;
+  const dec=Math.asin(sin(m.lat)*cos(m.eps)+cos(m.lat)*sin(m.eps)*sin(m.lon));
+  const H=280.46061837+360.98564736629*(m.jd-2451545)+place.lon-ra;
+  const alt=Math.asin(sin(place.lat)*Math.sin(dec)+cos(place.lat)*Math.cos(dec)*cos(H))/RAD;
+  const par=Math.asin(6378.14/m.dist)/RAD;
+  return {alt:alt-(0.7275*par-0.5667),east:n180(H+90)};
+}
+function crossings(fn,a,b,step){
+  const up=[],down=[];let t=a,v=fn(a);
+  while(t<b){
+    const t2=Math.min(t+step,b),v2=fn(t2);
+    if((v<0)!==(v2<0)){
+      let lo=t,hi=t2;
+      for(let i=0;i<18;i++){const m=(lo+hi)/2;if((fn(m)<0)===(v<0))lo=m;else hi=m;}
+      (v<0?up:down).push(hi);
+    }
+    t=t2;v=v2;
+  }
+  return {up,down};
+}
+function newMoonNear(t){
+  for(let i=0;i<9;i++)t-=n180(sky(t).elong)/12.190749*DAY;
+  return t;
+}
+function prevNewMoon(t){
+  const r=newMoonNear(t-sky(t).elong/360*29.530588*DAY);
+  return r>t?newMoonNear(r-29.530588*DAY):r;
+}
+// Первый лунный день начинается с новолуния, остальные с восхода Луны
+function lunarDays(from,to,place){
+  const out=[];let nm=prevNewMoon(from),polar=false;
+  while(nm<to){
+    const next=newMoonNear(nm+29.530588*DAY);
+    let ups=crossings(t=>horizon(t,place).alt,nm,next,20*60e3).up;
+    const marks=[nm,...ups,next];
+    if(marks.some((x,i)=>i&&x-marks[i-1]>30*HOUR)){
+      polar=true; // Луна не восходит каждый день: берём условный восход
+      ups=crossings(t=>horizon(t,place).east,nm,next,20*60e3).up;
+    }
+    out.push({t:nm,n:1},...ups.map((t,i)=>({t,n:i+2})));
+    nm=next;
+  }
+  return {list:out,polar};
+}
+
+/* ========== 4. МЕСТНОЕ ВРЕМЯ ========== */
+const fmtCache={};
+function parts(ms,tz){
+  const f=fmtCache[tz]||(fmtCache[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}));
+  const o={};f.formatToParts(new Date(ms)).forEach(p=>o[p.type]=+p.value);return o;
+}
+function offset(ms,tz){
+  const p=parts(ms,tz);
+  return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-Math.floor(ms/1000)*1000;
+}
+function midnight(utcDate,tz){
+  const t=utcDate-offset(utcDate,tz);return utcDate-offset(t,tz);
+}
+function hm(ms,tz){
+  const p=parts(ms+30e3,tz);return p.hour+':'+String(p.minute).padStart(2,'0');
+}
+const dateText=(d,opt)=>new Intl.DateTimeFormat('ru-RU',Object.assign({timeZone:'UTC'},opt)).format(new Date(d));
+const dayAndTime=(ms,tz)=>new Intl.DateTimeFormat('ru-RU',{timeZone:tz,day:'numeric',month:'long'}).format(new Date(ms+30e3))+', '+hm(ms,tz);
+
+/* ========== 5. ОЦЕНКА ДНЯ ========== */
+const phaseOf=e=>e<6||e>354?'new':Math.abs(e-180)<6?'full':e<180?'wax':'wane';
+const PH={new:'новолуние',full:'полнолуние',wax:'растущая Луна',wane:'убывающая Луна'};
+
+function evaluate(act,s){
+  const plus=[],minus=[];let score=0;
+  const add=(v,text)=>{score+=v;(v>0?plus:minus).push(text);};
+  if(act.good.includes(s.sign))add(2,'Луна в '+SIGNS[s.sign][1]);
+  if(act.bad.includes(s.sign))add(-2,'Луна в '+SIGNS[s.sign][1]);
+  if(s.phase==='new'||s.phase==='full'){
+    if(s.phase==='new'&&act.newOk)add(1,PH.new);else add(-9,PH[s.phase]);
+  }else if(act.phase)add(act.phase===s.phase?1:-1,PH[s.phase]);
+  if(act.dGood.includes(s.ld))add(1,s.ld+'-й лунный день');
+  if(act.dBad.includes(s.ld))add(-1,s.ld+'-й лунный день');
+  return {status:score>=2?'good':score<=-2?'bad':'neutral',plus,minus};
+}
+
+function buildDay(date,place,lunar){
+  const tz=place.tz,a=midnight(date,tz),b=midnight(date+DAY,tz);
+  const ldAt=t=>{let n=1;for(const x of lunar){if(x.t<=t)n=x.n;else break;}return n;};
+  const state=t=>{const m=sky(t);return {sign:Math.floor(m.lon/30),phase:phaseOf(m.elong),ld:ldAt(t)};};
+  const key=s=>s.sign+'|'+s.phase+'|'+s.ld;
+
+  // Делим сутки на отрезки, где знак, фаза и лунный день неизменны
+  const segs=[];let start=a,cur=state(a),t=a;
+  while(t<b){
+    const t2=Math.min(t+20*60e3,b-1),next=state(t2);
+    if(key(next)!==key(cur)){
+      let lo=t,hi=t2;
+      for(let i=0;i<18;i++){const m=(lo+hi)/2;if(key(state(m))===key(cur))lo=m;else hi=m;}
+      segs.push(Object.assign({a:start,b:hi},cur));
+      start=hi;cur=state(hi);t=hi;
+      continue;
+    }
+    if(t2>=b-1)break;
+    t=t2;
+  }
+  segs.push(Object.assign({a:start,b:b},cur));
+
+  const w0=a+8*HOUR,w1=a+22*HOUR;
+  const acts=ACTS.map(act=>{
+    const total={good:0,bad:0,neutral:0},best={},windows=[];
+    segs.forEach(s=>{
+      const x=Math.max(s.a,w0),y=Math.min(s.b,w1);if(y<=x)return;
+      const r=evaluate(act,s),len=y-x;total[r.status]+=len;
+      if(!best[r.status]||best[r.status].len<len)best[r.status]=Object.assign({len},r);
+      if(r.status==='good'){
+        const last=windows[windows.length-1];
+        if(last&&Math.abs(last[1]-x)<1000)last[1]=y;else windows.push([x,y]);
+      }
+    });
+    const status=total.good>=3*HOUR?'good':total.bad>=7*HOUR?'bad':'neutral';
+    const why=best[status]||best.neutral||best.bad||best.good;
+    const partial=status==='good'&&total.good<w1-w0-60e3;
+    return {act,status,plus:why.plus,minus:why.minus,
+      time:partial?windows.map(w=>hm(w[0],tz)+'–'+hm(w[1],tz)).join(', '):''};
+  });
+
+  // Точные моменты новолуния, полнолуния и четвертей
+  let event=null;
+  ['Новолуние','Первая четверть','Полнолуние','Последняя четверть'].forEach((name,i)=>{
+    const f=x=>n180(sky(x).elong-i*90),fa=f(a),fb=f(b);
+    if(fa<0&&fb>=0&&fb-fa<90)event={name,t:crossings(f,a,b,DAY).up[0]};
+  });
+  const rs=crossings(x=>horizon(x,place).alt,a,b,10*60e3);
+  const mid=sky(a+12*HOUR);
+  const runs=k=>segs.filter((s,i)=>!i||s[k]!==segs[i-1][k]);
+  return {date,acts,event,signs:runs('sign'),lds:runs('ld'),rise:rs.up,set:rs.down,
+    elong:mid.elong,light:Math.round((1-cos(mid.elong))*50),wax:mid.elong<180};
+}
+
+/* ========== 6. ИКОНКИ ========== */
+const ICON={
+ love:['#fbb4ae','<path fill="#d9433a" d="M16 25s-8-5-8-11a4.4 4.4 0 0 1 8-2.6A4.4 4.4 0 0 1 24 14c0 6-8 11-8 11z"/>'],
+ promo:['#86b6de','<path fill="#ffe693" d="M16 7l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L7 13.5l6.3-.8z"/>'],
+ travel:['#73b865','<path fill="none" stroke="#fff" stroke-width="2" d="M13 11V8h6v3"/><rect x="9" y="11" width="14" height="13" rx="2" fill="#fff"/><path stroke="#73b865" stroke-width="1.6" d="M13 13v9M19 13v9"/>'],
+ vow:['#df5348','<circle cx="16" cy="16" r="8" fill="none" stroke="#fff" stroke-width="2.4"/><path stroke="#fff" stroke-width="2.4" d="M10.5 10.5l11 11"/>'],
+ tooth:['#a3a3a8','<path fill="#fff" d="M12 8c-2.6 0-4 2-4 4.4 0 3 1.5 4 2 7 .3 2.6.8 4.6 2 4.6 1.7 0 1.3-5 4-5s2.3 5 4 5c1.2 0 1.7-2 2-4.6.5-3 2-4 2-7C24 10 22.6 8 20 8c-1.7 0-2.5.9-4 .9S13.7 8 12 8z"/>'],
+ doctor:['#ece09a','<circle cx="16" cy="11" r="4" fill="#1f449c"/><path fill="#1f449c" d="M8 25c0-5.5 3.5-8 8-8s8 2.5 8 8z"/><path stroke="#fff" stroke-width="1.8" d="M16 19v5M13.5 21.5h5"/>'],
+ implant:['#ac82cb','<path fill="#fff" d="M10 8h12c1 4-1 7-3 7h-6c-2 0-4-3-3-7z"/><path stroke="#fff" stroke-width="2" d="M16 15v10M12.5 18h7M13 21h6M14 24h4"/>'],
+ care:['#2f62bd','<ellipse cx="16" cy="13" rx="6" ry="7" fill="#cfe0ff" stroke="#fff" stroke-width="1.6"/><path stroke="#fff" stroke-width="2.6" d="M16 20v6"/>'],
+ grow:['#a5c1ee','<path fill="#1f449c" d="M9 25V14a7 7 0 0 1 14 0v11z"/><path fill="#fbd9cc" d="M12.5 13h7v3a3.5 3.5 0 0 1-7 0z"/>'],
+ shape:['#dfe3ee','<path fill="#1f449c" d="M8 19v-5a8 8 0 0 1 16 0v5z"/><path fill="#f3bfae" d="M12.5 13h7v4a3.5 3.5 0 0 1-7 0z"/><path fill="#d9433a" d="M10 26c0-3 3-4 6-4s6 1 6 4z"/>']
+};
+function icon(id,title){
+  const i=ICON[id];
+  return '<svg class="lc-ico" viewBox="0 0 32 32" '+(title?'role="img" aria-label="'+title+'"><title>'+title+'</title>':'aria-hidden="true">')+'<circle cx="16" cy="16" r="16" fill="'+i[0]+'"/>'+i[1]+'</svg>';
+}
+function moonSvg(e,size){
+  const wax=e<180,x=wax?e:360-e,k=cos(x),R=46;
+  const d='M0 '+-R+'A'+R+' '+R+' 0 0 1 0 '+R+'A'+(Math.abs(k)*R).toFixed(2)+' '+R+' 0 0 '+(k>0?0:1)+' 0 '+-R+'Z';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="47" fill="#22365c" stroke="#6f83aa" stroke-width="1.5"/><path d="'+d+'" fill="#f7e6c4"'+(wax?'':' transform="scale(-1 1)"')+'/></svg>';
+}
+
+/* ========== 7. ВЫВОД ========== */
+const $=id=>document.getElementById(id);
+let days=[],selected=0,place;
+const phaseText=d=>d.event?d.event.name+' в '+hm(d.event.t,place.tz):(d.wax?'Растущая Луна':'Убывающая Луна');
+// «до 23:57» и «с 23:57», чтобы смена знака была видна сразу
+function signSpan(d,i){
+  const from=i?'с '+hm(d.signs[i].a,place.tz):'';
+  const to=i<d.signs.length-1?'до '+hm(d.signs[i+1].a,place.tz):'';
+  return [from,to].filter(Boolean).join(' ');
+}
+const signText=d=>d.signs.map((s,i)=>SIGNS[s.sign][2]+'\uFE0E '+SIGNS[s.sign][0]+' '+signSpan(d,i)).join('<br>');
+
+function renderWeek(){
+  $('lcWeek').innerHTML=days.map((d,i)=>{
+    const good=d.acts.filter(x=>x.status==='good');
+    return '<button type="button" class="lc-day" data-i="'+i+'" aria-pressed="'+(i===selected)+'">'+moonSvg(d.elong,48)+
+      '<span class="lc-date">'+dateText(d.date,{day:'numeric',month:'long'})+'<small>'+dateText(d.date,{weekday:'long'})+'</small></span>'+
+      '<span class="lc-sign">'+signText(d)+'</span>'+
+      '<span class="lc-sub">'+d.lds.map(x=>x.ld).join(', ')+' лунный день<br>'+phaseText(d)+'</span>'+
+      '<span class="lc-icons">'+(good.length?good.map(x=>icon(x.act.id,x.act.name)).join(''):'<span class="lc-sub">Особых отметок нет</span>')+'</span></button>';
+  }).join('');
+}
+function listHtml(items,empty){
+  if(!items.length)return '<p class="lc-sub">'+empty+'</p>';
+  return '<ul class="lc-list">'+items.map(x=>
+    '<li>'+icon(x.act.id)+'<div><b>'+x.act.name+'</b>'+
+    (x.time?'<span class="lc-time">'+x.time+'</span>':'')+
+    (x.plus.length?'<span>За: '+x.plus.join(', ')+'</span>':'')+
+    (x.minus.length?'<span>Против: '+x.minus.join(', ')+'</span>':'')+'</div></li>').join('')+'</ul>';
+}
+function renderDetail(){
+  const d=days[selected],tz=place.tz,pick=s=>d.acts.filter(x=>x.status===s);
+  const times=a=>a.length?a.map(t=>hm(t,tz)).join(', '):'в этот день нет';
+  const neutral=pick('neutral');
+  const moves=d.signs.slice(1).map(s=>'<div><dt>Луна входит в '+SIGNS[s.sign][4]+'</dt><dd>'+dayAndTime(s.a,tz)+
+    (offset(s.a,tz)!==offset(s.a,MSK)?'<br><span class="lc-small">по Москве: '+dayAndTime(s.a,MSK)+'</span>':'')+'</dd></div>').join('');
+  $('lcDetail').innerHTML=
+    '<div class="lc-top">'+moonSvg(d.elong,104)+'<div><h2>'+dateText(d.date,{weekday:'long',day:'numeric',month:'long'})+'</h2>'+
+    d.signs.map((s,i)=>{const span=signSpan(d,i);return '<p><b>Луна в '+SIGNS[s.sign][1]+(span?' '+span:'')+'.</b> '+SIGNS[s.sign][3]+'</p>';}).join('')+'</div></div>'+
+    '<dl class="lc-facts">'+moves+
+    '<div><dt>Фаза</dt><dd>'+phaseText(d)+', освещено '+d.light+'%</dd></div>'+
+    '<div><dt>Лунные сутки</dt><dd>'+d.lds.map((x,i)=>x.ld+'-е'+(i?' с '+hm(x.a,tz):'')).join(', ')+'</dd></div>'+
+    '<div><dt>Восход Луны</dt><dd>'+times(d.rise)+'</dd></div>'+
+    '<div><dt>Заход Луны</dt><dd>'+times(d.set)+'</dd></div></dl>'+
+    '<div class="lc-cols"><div><h3 class="lc-good">✓ Подходит</h3>'+listHtml(pick('good'),'Явно подходящих дел нет.')+'</div>'+
+    '<div><h3 class="lc-bad">✕ Лучше перенести</h3>'+listHtml(pick('bad'),'Явных ограничений нет.')+'</div></div>'+
+    (neutral.length?'<p class="lc-neutral"><b>Нейтрально:</b> '+neutral.map(x=>x.act.name.charAt(0).toLowerCase()+x.act.name.slice(1)).join('; ')+'.</p>':'');
+}
+function renderTable(){
+  const label={good:'✓ Да',bad:'✕ Нет',neutral:'Нейтр.'};
+  $('lcTable').innerHTML='<thead><tr><th scope="col">Дело</th>'+days.map(d=>'<th scope="col">'+dateText(d.date,{weekday:'short'})+'<br>'+dateText(d.date,{day:'numeric',month:'short'})+'</th>').join('')+'</tr></thead><tbody>'+
+    ACTS.map((a,i)=>'<tr><th scope="row"><div>'+icon(a.id)+a.name+'</div></th>'+days.map(d=>{
+      const x=d.acts[i];return '<td class="lc-'+(x.status==='neutral'?'sub':x.status)+'">'+label[x.status]+(x.time?'<small>'+x.time+'</small>':'')+'</td>';
+    }).join('')+'</tr>').join('')+'</tbody>';
+}
+function calculate(p){
+  place=p;selected=0;
+  // ?date=ГГГГ-ММ-ДД в адресе задаёт первый день, удобно для сверки
+  const q=new URLSearchParams(location.search).get('date');
+  let first=/^\d{4}-\d{2}-\d{2}$/.test(q||'')?Date.parse(q+'T00:00:00Z'):NaN;
+  if(isNaN(first)){const n=parts(Date.now(),p.tz);first=Date.UTC(n.year,n.month-1,n.day);}
+  const from=midnight(first,p.tz),to=midnight(first+7*DAY,p.tz);
+  const lunar=lunarDays(from,to,p);
+  days=Array.from({length:7},(_,i)=>buildDay(first+i*DAY,p,lunar.list));
+  const o=offset(from,p.tz)/HOUR;
+  $('lcTitle').textContent='Неделя по Луне: '+p.name;
+  $('lcInfo').textContent='Время местное, UTC'+(o<0?'−':'+')+Math.abs(o)+'.'+
+    (lunar.polar?' На этой широте Луна восходит не каждый день, поэтому лунные сутки рассчитаны по условному восходу.':'');
+  document.querySelectorAll('.lc-pill').forEach(b=>b.setAttribute('aria-pressed',b.textContent===p.name));
+  renderWeek();renderDetail();renderTable();
+}
+
+/* ========== 8. УПРАВЛЕНИЕ ========== */
+const input=$('lcCity'),opts=$('lcOpts');
+let found=[],active=-1,manual=false;
+const norm=s=>s.trim().toLowerCase().replace(/ё/g,'е');
+function search(text){
+  const q=norm(text);
+  return CITIES.filter(c=>norm(c.name).startsWith(q)).concat(CITIES.filter(c=>norm(c.name).indexOf(q)>0));
+}
+function closeList(){opts.hidden=true;active=-1;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');}
+function openList(list){
+  found=list;active=-1;input.removeAttribute('aria-activedescendant');
+  opts.innerHTML=list.map((c,i)=>'<li role="option" id="lcOpt'+i+'" data-i="'+i+'" aria-selected="false">'+c.name+'</li>').join('');
+  opts.hidden=!list.length;input.setAttribute('aria-expanded',String(!!list.length));
+}
+function setManual(on){
+  manual=on;$('lcManual').hidden=!on;$('lcCityBox').hidden=on;$('lcPills').hidden=on;
+  $('lcToggle').textContent=on?'Выбрать город из списка':'Нет в списке — ввести координаты';
+  $('lcToggle').setAttribute('aria-expanded',String(on));$('lcErr').textContent='';
+}
+function choose(c){input.value=c.name;$('lcErr').textContent='';closeList();calculate(c);}
+
+input.addEventListener('focus',()=>{input.select();openList(CITIES);});
+input.addEventListener('input',()=>openList(search(input.value)));
+input.addEventListener('blur',closeList);
+input.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeList();return;}
+  if(e.key==='Enter'&&active>=0){e.preventDefault();choose(found[active]);return;}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  e.preventDefault();
+  if(opts.hidden)openList(search(input.value));
+  if(!found.length)return;
+  active=e.key==='ArrowDown'?(active+1)%found.length:(active<=0?found.length:active)-1;
+  [...opts.children].forEach((li,i)=>li.setAttribute('aria-selected',String(i===active)));
+  input.setAttribute('aria-activedescendant','lcOpt'+active);
+  opts.children[active].scrollIntoView({block:'nearest'});
+});
+opts.addEventListener('mousedown',e=>e.preventDefault());
+opts.addEventListener('click',e=>{const li=e.target.closest('li');if(li)choose(found[+li.dataset.i]);});
+
+$('lcPills').innerHTML=QUICK.map(n=>'<button type="button" class="lc-pill" aria-pressed="false">'+n+'</button>').join('');
+$('lcPills').addEventListener('click',e=>{
+  const b=e.target.closest('.lc-pill');if(b)choose(CITIES.find(c=>c.name===b.textContent));
+});
+$('lcToggle').addEventListener('click',()=>setManual(!manual));
+for(let h=-11;h<=12;h++){
+  // В базе часовых поясов знак у Etc/GMT обратный
+  const v=h===0?'Etc/GMT':'Etc/GMT'+(h>0?'-':'+')+Math.abs(h);
+  $('lcTz').add(new Option('UTC'+(h<0?'−':'+')+Math.abs(h),v,h===3,h===3));
+}
+$('lcForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!manual){
+    const c=input.value.trim()?search(input.value)[0]:null;
+    if(c)choose(c);else $('lcErr').textContent='Такого города нет в списке. Проверьте название или введите координаты.';
+    return;
+  }
+  const num=id=>{const s=$(id).value.trim().replace(',','.');return s?Number(s):NaN;};
+  const lat=num('lcLat'),lon=num('lcLon');
+  if(!(Math.abs(lat)<=89)||!(Math.abs(lon)<=180)){$('lcErr').textContent='Проверьте координаты: широта от −89 до 89, долгота от −180 до 180.';return;}
+  $('lcErr').textContent='';
+  calculate({name:'ваше место',lat,lon,tz:$('lcTz').value});
+});
+$('lcWeek').addEventListener('click',e=>{
+  const b=e.target.closest('.lc-day');if(!b)return;
+  selected=+b.dataset.i;
+  document.querySelectorAll('.lc-day').forEach((x,i)=>x.setAttribute('aria-pressed',String(i===selected)));
+  renderDetail();
+});
+choose(CITIES.find(c=>c.name==='Москва'));
+})();
+</script>
+</body>
+</html>
